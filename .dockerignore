@@ -9,3 +9,5 @@ logs
 cache
 run
 __pycache__
+local/*
+!local/runtime.tar.gz
