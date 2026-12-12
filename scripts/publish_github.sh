@@ -3,7 +3,7 @@ set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT"
 GH=${GH_BIN:-$ROOT/local/gh}
-export GH_CONFIG_DIR=${GH_CONFIG_DIR:-$ROOT/local/gh-config}
+export GH_CONFIG_DIR=${GH_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/gh}
 OWNER=hushijiajun
 REPO=hushijiajun/SlimeRL
 [[ -x "$GH" ]] || { echo 'Install GitHub CLI or set GH_BIN to its path' >&2; exit 2; }
