@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "name": "qwen3_8b_dapo_frozen_official_dflash_kl0_l8k_lp_p72_g16_fresh512",
+  "dataset": {"revision": "65877096c24ffa7abc4e4fa5edb95cf3413a5674", "logical_rows": 17917},
+  "paths": {
+    "python": "/root/hujiajun/SlimeRL/.venv-rl-sglang0518-cu130/bin/python",
+    "slime": "/root/hujiajun/SlimeRL/upstream/slime",
+    "u8_manager": "/root/hujiajun/SlimeRL/scripts/sglang0518_upgrade_u8_paired.py",
+    "base_u8_config": "/root/hujiajun/SlimeRL/configs/upgrade_sglang0518/u8_paired.json",
+    "hf_model": "/root/hujiajun/SlimeRL/checkpoints/hf/Qwen3-8B",
+    "megatron_reference": "/root/hujiajun/SlimeRL/checkpoints/megatron/Qwen3-8B-torch-dist-r7",
+    "official_draft": "/root/hujiajun/SlimeRL/checkpoints/draft/Qwen3-8B-DFlash-b16",
+    "raw_parquet": "/root/hujiajun/SlimeRL/data/raw/DAPO-Math-17k/data/dapo-math-17k.parquet",
+    "prompt_data": "/root/hujiajun/SlimeRL/data/processed/formal/dapo_math_17k_official_index_view.jsonl",
+    "prompt_manifest": "/root/hujiajun/SlimeRL/data/processed/formal/dapo_math_17k_official_index_view.manifest.json",
+    "reward_file": "/root/hujiajun/SlimeRL/project_tools/frozen_official_dapo_l8k_lp.py",
+    "official_parser": "/root/hujiajun/SlimeRL/upstream/verl-dapo-reproduction/verl/utils/reward_score/math_dapo.py",
+    "output": "/root/hujiajun/SlimeRL/outputs/experiments/qwen3_8b_dapo_frozen_official_dflash_kl0_l8k_lp_p72_g16_fresh512",
+    "report_root": "/root/hujiajun/SlimeRL/reports/experiments/qwen3_8b_dapo_frozen_official_dflash_kl0_l8k_lp_p72_g16_fresh512",
+    "log_root": "/root/hujiajun/SlimeRL/logs/experiments/qwen3_8b_dapo_frozen_official_dflash_kl0_l8k_lp_p72_g16_fresh512",
+    "run_root": "/root/hujiajun/SlimeRL/run/experiments/qwen3_8b_dapo_frozen_official_dflash_kl0_l8k_lp_p72_g16_fresh512"
+  },
+  "resources": {"actor_gpus": 4, "rollout_gpus": 3, "rollout_gpus_per_engine": 1},
+  "parallelism": {"tp": 2, "dp": 2, "pp": 1, "cp": 1},
+  "rollout": {
+    "batch_size": 144, "samples_per_prompt": 8, "global_batch_size": 1152,
+    "dynamic_sampling": false, "shuffle": true, "temperature": 1.0, "top_p": 1.0,
+    "chat_template_kwargs": {"enable_thinking": false},
+    "top_k": -1, "seed": 42, "max_response_len": 8192, "server_concurrency": 32,
+    "cuda_graph_max_bs": 32, "num_engines": 3, "prompts_per_engine": 48,
+    "responses_per_engine": 384, "router_policy": "manual", "router_assignment_mode": "min_group",
+    "native_logprobs": true
+  },
+  "reward": {
+    "max_length": 8192, "expected_length": 7168, "buffer_length": 1024, "alpha": 0.5,
+    "callable": "frozen_official_dapo_l8k_lp.compute_reward",
+    "official_sha256": "0731f5c2aaca848e5e7935efb59a0788c97d1beadc9dc9eda9804058ff8ece9b"
+  },
+  "training": {
+    "learning_rate": 0.000001, "lr_decay_style": "constant", "max_grad_norm": 1.0,
+    "max_tokens_per_gpu": 9216, "optimizer": "adam", "weight_decay": 0.1,
+    "adam_beta1": 0.9, "adam_beta2": 0.98
+  },
+  "schedule": {"allowed_terminal_updates": [1, 3, 16, 512], "save_interval": 64},
+  "thresholds": {"max_gpu_memory_before_start_mib": 64, "minimum_free_disk_gib": 1200}
+}

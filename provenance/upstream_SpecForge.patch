@@ -1,0 +1,957 @@
+diff --git a/scripts/prepare_hidden_states.py b/scripts/prepare_hidden_states.py
+index 109c014..c1ed286 100644
+--- a/scripts/prepare_hidden_states.py
++++ b/scripts/prepare_hidden_states.py
+@@ -44,6 +44,7 @@ import argparse
+ import gc
+ import gzip
+ import hashlib
++import json
+ import os
+ import uuid
+ from concurrent.futures import ThreadPoolExecutor
+@@ -64,6 +65,7 @@ from specforge.data.preprocessing import (
+     build_eagle3_dataset,
+     generate_vocab_mapping_file,
+ )
++from specforge.data.prompt_builder import prepare_prompt_tasks
+ from specforge.data.utils import prepare_dp_dataloaders
+ from specforge.distributed import (
+     destroy_distributed,
+@@ -177,6 +179,15 @@ def parse_args():
+         default=6,
+         help="Gzip compression level (1-9).",
+     )
++    others_group.add_argument(
++        "--include-target-last-hidden-states",
++        action="store_true",
++        help=(
++            "For DFlash teacher-distribution objectives, additionally persist "
++            "the target model's final hidden states. This is opt-in so legacy "
++            "hard-label DFlash captures retain their original schema and size."
++        ),
++    )
+ 
+     sglang_group = parser.add_argument_group("sglang")
+     sglang_group.add_argument(
+@@ -232,41 +243,44 @@ def _generate_shared_vocab_mapping(
+ 
+     mapping_dir = os.path.join(output_path, "vocab_mapping")
+     mapping_path = os.path.join(mapping_dir, "vocab_mapping.pt")
++
++    def validate_mapping(path: str) -> None:
++        mapping = torch.load(path, map_location="cpu", weights_only=True)
++        d2t = mapping.get("d2t")
++        t2d = mapping.get("t2d")
++        if not isinstance(d2t, torch.Tensor) or tuple(d2t.shape) != (
++            draft_vocab_size,
++        ):
++            raise ValueError(
++                f"{path} has invalid d2t shape; expected "
++                f"({draft_vocab_size},), got {getattr(d2t, 'shape', None)}"
++            )
++        if not isinstance(t2d, torch.Tensor) or tuple(t2d.shape) != (
++            target_vocab_size,
++        ):
++            raise ValueError(
++                f"{path} has invalid t2d shape; expected "
++                f"({target_vocab_size},), got {getattr(t2d, 'shape', None)}"
++            )
++
+     result = [None]
+     if dist.get_rank() == 0:
+         temporary_path = None
+         try:
+-            temporary_key = f".vocab_mapping.{uuid.uuid4().hex}"
+-            temporary_path = generate_vocab_mapping_file(
+-                dataset=dataset,
+-                target_vocab_size=target_vocab_size,
+-                draft_vocab_size=draft_vocab_size,
+-                cache_dir=mapping_dir,
+-                cache_key=temporary_key,
+-            )
+-            mapping = torch.load(
+-                temporary_path,
+-                map_location="cpu",
+-                weights_only=True,
+-            )
+-            d2t = mapping.get("d2t")
+-            t2d = mapping.get("t2d")
+-            if not isinstance(d2t, torch.Tensor) or tuple(d2t.shape) != (
+-                draft_vocab_size,
+-            ):
+-                raise ValueError(
+-                    f"{temporary_path} has invalid d2t shape; expected "
+-                    f"({draft_vocab_size},), got {getattr(d2t, 'shape', None)}"
+-                )
+-            if not isinstance(t2d, torch.Tensor) or tuple(t2d.shape) != (
+-                target_vocab_size,
+-            ):
+-                raise ValueError(
+-                    f"{temporary_path} has invalid t2d shape; expected "
+-                    f"({target_vocab_size},), got {getattr(t2d, 'shape', None)}"
++            if os.path.exists(mapping_path):
++                validate_mapping(mapping_path)
++            else:
++                temporary_key = f".vocab_mapping.{uuid.uuid4().hex}"
++                temporary_path = generate_vocab_mapping_file(
++                    dataset=dataset,
++                    target_vocab_size=target_vocab_size,
++                    draft_vocab_size=draft_vocab_size,
++                    cache_dir=mapping_dir,
++                    cache_key=temporary_key,
+                 )
+-            os.replace(temporary_path, mapping_path)
+-            temporary_path = None
++                validate_mapping(temporary_path)
++                os.replace(temporary_path, mapping_path)
++                temporary_path = None
+             result[0] = {"path": mapping_path}
+         except BaseException as exc:
+             result[0] = {
+@@ -332,12 +346,25 @@ def resolve_offline_capture_plan(
+         training={"strategy": strategy},
+     )
+     resolved = resolve_offline_capture(cfg, target_config=target_config)
++    layout = resolved.layout
++    if getattr(args, "include_target_last_hidden_states", False):
++        if resolved.run.algorithm.name != "dflash":
++            raise ValueError(
++                "--include-target-last-hidden-states is currently supported "
++                "only for strategy=dflash"
++            )
++        layout = OfflineCaptureLayout(
++            capture_method=layout.capture_method,
++            aux_feature=layout.aux_feature,
++            last_hidden_feature="target_last_hidden_states",
++            passthrough=layout.passthrough,
++        )
+     return OfflineCapturePlan(
+         strategy=resolved.run.algorithm.name,
+         draft_config=resolved.draft_config,
+         capture_method=resolved.capture_method,
+         capture_layers=resolved.capture_layers,
+-        layout=resolved.layout,
++        layout=layout,
+         loss_mask_filter=resolved.loss_mask_filter,
+     )
+ 
+@@ -755,6 +782,59 @@ class HiddenStatesGenerator:
+         dist.barrier()
+ 
+ 
++def _first_jsonl_record(path: str) -> dict | None:
++    with open(path, encoding="utf-8") as stream:
++        for line in stream:
++            if line.strip():
++                value = json.loads(line)
++                if not isinstance(value, dict):
++                    raise ValueError(f"first record in {path!r} must be an object")
++                return value
++    return None
++
++
++def is_pretokenized_capture_data(path: str) -> bool:
++    record = _first_jsonl_record(path)
++    if record is None:
++        return False
++    has_ids = "input_ids" in record
++    has_mask = "loss_mask" in record
++    if has_ids != has_mask:
++        raise ValueError(
++            "pre-tokenized capture data must contain both input_ids and loss_mask"
++        )
++    return has_ids
++
++
++def load_pretokenized_capture_dataset(args, tokenizer, capture_plan):
++    tasks = prepare_prompt_tasks(
++        args.data_path,
++        tokenizer,
++        chat_template=args.chat_template,
++        max_length=args.max_length,
++        is_preformatted=args.is_preformatted,
++        train_only_last_turn=False,
++        cache_dir=None,
++        cache_key=None,
++        num_proc=args.build_dataset_num_proc,
++        min_loss_tokens=1,
++        max_prompts=args.num_samples,
++        loss_mask_filter=capture_plan.loss_mask_filter,
++    )
++    dataset = Dataset.from_list(
++        [
++            {
++                "input_ids": [task["payload"]["input_ids"]],
++                "loss_mask": [task["payload"]["loss_mask"]],
++                "attention_mask": [[1] * len(task["payload"]["input_ids"])],
++            }
++            for task in tasks
++        ]
++    )
++    dataset.set_format(type="torch")
++    return dataset
++
++
+ def main():
+     args = parse_args()
+     if args.num_io_threads is None:
+@@ -812,45 +892,49 @@ def main():
+         args.data_path
+     ), f"Dataset path {args.data_path} does not exist"
+ 
+-    with rank_0_priority():
+-        print_with_rank("Loading/building dataset cache...")
+-        dataset = Dataset.from_generator(
+-            generator=safe_conversations_generator,
+-            gen_kwargs={"file_path": args.data_path},
+-            cache_dir=os.path.join(
+-                os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+-                "cache",
+-                "hf_dataset",
+-            ),
+-            num_proc=min(args.build_dataset_num_proc, 32),
+-        )
+-    if args.num_samples is not None and capture_plan.loss_mask_filter is None:
+-        dataset = dataset.select(range(args.num_samples))
+-    # Tokenizer and cache key
+     tokenizer = load_tokenizer(
+         args.target_model_path, trust_remote_code=args.trust_remote_code
+     )
+-    cache_params_string = f"{args.data_path}-{args.max_length}-{args.chat_template}-{args.target_model_path}-{args.num_samples}-{args.is_preformatted}"
+-    cache_key = hashlib.md5(cache_params_string.encode()).hexdigest()
+-
+-    # Preprocess on complete, un-sharded dataset
+-    with rank_0_priority():
+-        print_with_rank("Main process is building the dataset cache...")
+-        eagle3_dataset = build_eagle3_dataset(
+-            dataset=dataset,
+-            tokenizer=tokenizer,
+-            chat_template=args.chat_template,
+-            max_length=args.max_length,
+-            cache_dir=os.path.join(args.cache_dir, "processed_dataset"),
+-            cache_key=cache_key,
+-            is_preformatted=args.is_preformatted,
+-            num_proc=args.build_dataset_num_proc,
+-            loss_mask_filter=capture_plan.loss_mask_filter,
+-        )
+-    if capture_plan.loss_mask_filter is not None and args.num_samples is not None:
+-        eagle3_dataset = eagle3_dataset.select(
+-            range(min(args.num_samples, len(eagle3_dataset)))
+-        )
++    if is_pretokenized_capture_data(args.data_path):
++        with rank_0_priority():
++            print_with_rank("Loading exact pre-tokenized capture data...")
++            eagle3_dataset = load_pretokenized_capture_dataset(
++                args, tokenizer, capture_plan
++            )
++    else:
++        with rank_0_priority():
++            print_with_rank("Loading/building dataset cache...")
++            dataset = Dataset.from_generator(
++                generator=safe_conversations_generator,
++                gen_kwargs={"file_path": args.data_path},
++                cache_dir=os.path.join(
++                    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
++                    "cache",
++                    "hf_dataset",
++                ),
++                num_proc=min(args.build_dataset_num_proc, 32),
++            )
++        if args.num_samples is not None and capture_plan.loss_mask_filter is None:
++            dataset = dataset.select(range(args.num_samples))
++        cache_params_string = f"{args.data_path}-{args.max_length}-{args.chat_template}-{args.target_model_path}-{args.num_samples}-{args.is_preformatted}"
++        cache_key = hashlib.md5(cache_params_string.encode()).hexdigest()
++        with rank_0_priority():
++            print_with_rank("Main process is building the dataset cache...")
++            eagle3_dataset = build_eagle3_dataset(
++                dataset=dataset,
++                tokenizer=tokenizer,
++                chat_template=args.chat_template,
++                max_length=args.max_length,
++                cache_dir=os.path.join(args.cache_dir, "processed_dataset"),
++                cache_key=cache_key,
++                is_preformatted=args.is_preformatted,
++                num_proc=args.build_dataset_num_proc,
++                loss_mask_filter=capture_plan.loss_mask_filter,
++            )
++        if capture_plan.loss_mask_filter is not None and args.num_samples is not None:
++            eagle3_dataset = eagle3_dataset.select(
++                range(min(args.num_samples, len(eagle3_dataset)))
++            )
+     if not len(eagle3_dataset):
+         raise ValueError(
+             f"no samples satisfy {capture_plan.strategy} training eligibility"
+diff --git a/specforge/algorithms/common/dflash_family_model.py b/specforge/algorithms/common/dflash_family_model.py
+index 1803ba0..7671eb5 100644
+--- a/specforge/algorithms/common/dflash_family_model.py
++++ b/specforge/algorithms/common/dflash_family_model.py
+@@ -68,6 +68,7 @@ class DFlashObjectiveTerms(NamedTuple):
+ 
+     ce_loss_num: torch.Tensor
+     tv_loss_num: torch.Tensor
++    teacher_tv_loss_num: torch.Tensor
+     loss_den: torch.Tensor
+     target_probability_num: torch.Tensor
+     correct_num: torch.Tensor
+@@ -363,6 +364,9 @@ class OnlineDFlashModel(nn.Module):
+         lk_loss_type: Optional[str] = None,
+         kl_scale: float = 1.0,
+         kl_decay: float = 1.0,
++        distribution_loss: str = "none",
++        distribution_weight: float = 0.0,
++        distribution_temperature: float = 1.0,
+         metric_top_k: int = 16,
+     ):
+         super().__init__()
+@@ -386,6 +390,24 @@ class OnlineDFlashModel(nn.Module):
+             raise ValueError(
+                 "lk_loss_type must be one of None, 'alpha', 'lambda', or 'tv'"
+             )
++        if distribution_loss not in {"none", "tv"}:
++            raise ValueError("distribution_loss must be one of 'none' or 'tv'")
++        if not 0.0 <= distribution_weight <= 1.0:
++            raise ValueError("distribution_weight must be in [0, 1]")
++        if distribution_temperature <= 0:
++            raise ValueError("distribution_temperature must be > 0")
++        if distribution_loss == "none" and distribution_weight != 0.0:
++            raise ValueError(
++                "distribution_weight must be 0 when distribution_loss='none'"
++            )
++        if distribution_loss == "tv" and distribution_weight <= 0.0:
++            raise ValueError(
++                "distribution_weight must be > 0 when distribution_loss='tv'"
++            )
++        if distribution_loss != "none" and lk_loss_type is not None:
++            raise ValueError(
++                "teacher distribution loss cannot be combined with lk_loss_type"
++            )
+ 
+         self.draft_model = draft_model
+         self.lm_head = target_lm_head
+@@ -405,6 +427,9 @@ class OnlineDFlashModel(nn.Module):
+         self.lk_loss_type = lk_loss_type
+         self.kl_scale = float(kl_scale)
+         self.kl_decay = float(kl_decay)
++        self.distribution_loss = str(distribution_loss)
++        self.distribution_weight = float(distribution_weight)
++        self.distribution_temperature = float(distribution_temperature)
+         # Candidate-set width for top-K diagnostics on drafts without a selector.
+         self.metric_top_k = int(metric_top_k)
+ 
+@@ -852,6 +877,7 @@ class OnlineDFlashModel(nn.Module):
+         target_ids: torch.Tensor,
+         weight_mask: torch.Tensor,
+         predecessor_ids: torch.Tensor,
++        aligned_target_hidden: Optional[torch.Tensor] = None,
+         sequence_anchor_scale: Optional[torch.Tensor] = None,
+     ) -> DFlashObjectiveTerms:
+         """Return a flat tuple of additive objective and metric tensors."""
+@@ -916,6 +942,31 @@ class OnlineDFlashModel(nn.Module):
+             tv_loss_num = ((1.0 - target_probability) * loss_weights).sum()
+         else:
+             tv_loss_num = ce_loss_num.new_zeros(())
++        teacher_tv_loss_num = ce_loss_num.new_zeros(())
++        if self.distribution_loss == "tv":
++            if aligned_target_hidden is None:
++                raise ValueError(
++                    "target_last_hidden_states is required for teacher distribution TV"
++                )
++            temperature = self.distribution_temperature
++            # Teacher probabilities are fixed supervision. Compute both
++            # distributions in FP32 for numerical stability; TV has no T^2 factor.
++            with torch.no_grad():
++                teacher_logits = self.lm_head(
++                    aligned_target_hidden.reshape(
++                        batch_size, num_blocks * block_size, hidden_size
++                    )
++                ).reshape(batch_size, num_blocks, block_size, -1)
++                teacher_probs = F.softmax(
++                    teacher_logits.float() / temperature, dim=-1
++                )
++            draft_probs = F.softmax(objective_logits.float() / temperature, dim=-1)
++            per_token_teacher_tv = 0.5 * (
++                teacher_probs - draft_probs
++            ).abs().sum(dim=-1)
++            teacher_tv_loss_num = (
++                per_token_teacher_tv * loss_weights.float()
++            ).sum().to(ce_loss_num.dtype)
+         target_probability_num = (target_probability.detach() * weight_mask).sum()
+ 
+         selector_terms = SelectorTerms.zeros(ce_loss_num)
+@@ -939,6 +990,7 @@ class OnlineDFlashModel(nn.Module):
+         return DFlashObjectiveTerms(
+             ce_loss_num=ce_loss_num,
+             tv_loss_num=tv_loss_num,
++            teacher_tv_loss_num=teacher_tv_loss_num,
+             loss_den=loss_den,
+             target_probability_num=target_probability_num,
+             correct_num=correct_num,
+@@ -1465,15 +1517,21 @@ class OnlineDFlashModel(nn.Module):
+                 target_last_hidden_states,
+                 safe_label_indices,
+             )
+-            if target_last_hidden_states is not None and collect_detailed_metrics
++            if target_last_hidden_states is not None
++            and (collect_detailed_metrics or self.distribution_loss != "none")
+             else None
+         )
++        if self.distribution_loss != "none" and aligned_target_hidden is None:
++            raise ValueError(
++                "target_last_hidden_states is required for teacher distribution TV"
++            )
+         sequence_anchor_scale = None
+         if self.loss_type in _DPACE_LOSS_TYPES:
+             sequence_anchor_scale = self._sequence_anchor_scale(weight_mask)
+         (
+             ce_loss_num,
+             tv_loss_num,
++            teacher_tv_loss_num,
+             loss_den,
+             target_probability_num,
+             correct_num,
+@@ -1489,6 +1547,7 @@ class OnlineDFlashModel(nn.Module):
+             target_ids,
+             weight_mask,
+             predecessor_ids,
++            aligned_target_hidden,
+             sequence_anchor_scale,
+             chunk_size=self.objective_chunk_blocks,
+             dim=1,
+@@ -1499,6 +1558,11 @@ class OnlineDFlashModel(nn.Module):
+             target_probability_num,
+             accuracy_denom,
+         )
++        if self.distribution_loss == "tv":
++            token_loss_num = (
++                (1.0 - self.distribution_weight) * token_loss_num
++                + self.distribution_weight * teacher_tv_loss_num
++            )
+         loss_num = token_loss_num
+         effective_selector_alpha = (
+             self.selector_loss_alpha
+@@ -1523,11 +1587,21 @@ class OnlineDFlashModel(nn.Module):
+                 target_probability_num.detach(),
+                 accuracy_denom.detach(),
+             ),
+-            "lk_loss" if self.lk_loss_type is not None else "ce_loss": (
+-                token_loss_num.detach(),
++            "ce_loss": (
++                ce_loss_num.detach(),
+                 loss_denominator.detach(),
+             ),
+         }
++        if self.lk_loss_type is not None:
++            ratio_metrics["lk_loss"] = (
++                token_loss_num.detach(),
++                loss_denominator.detach(),
++            )
++        if self.distribution_loss == "tv":
++            ratio_metrics["tv_loss"] = (
++                teacher_tv_loss_num.detach(),
++                loss_denominator.detach(),
++            )
+         lk_kl_weight = self._lk_kl_weight(target_probability_num, accuracy_denom)
+         if lk_kl_weight is not None:
+             ratio_metrics["objective/lk_kl_weight"] = (
+diff --git a/specforge/algorithms/common/hidden_states_data.py b/specforge/algorithms/common/hidden_states_data.py
+index 82d7fd6..ebb2c76 100644
+--- a/specforge/algorithms/common/hidden_states_data.py
++++ b/specforge/algorithms/common/hidden_states_data.py
+@@ -15,6 +15,23 @@ DSPARK_NORMALIZER_ID = "dspark_offline_v1"
+ MTP_NORMALIZER_ID = "mtp_offline_v1"
+ 
+ 
++def _normalize_token_vector(raw, key: str, max_len: int):
++    values = raw[key]
++    if values.dim() == 2:
++        if values.shape[0] != 1:
++            raise ValueError(
++                f"offline {key} must have shape [seq] or [1, seq], "
++                f"got {tuple(values.shape)}"
++            )
++        values = values.squeeze(0)
++    if values.dim() != 1:
++        raise ValueError(
++            f"offline {key} must have shape [seq] or [1, seq], "
++            f"got {tuple(values.shape)}"
++        )
++    return values[:max_len].unsqueeze(0)
++
++
+ def _normalize_hidden_states(
+     raw,
+     key: str,
+@@ -41,8 +58,8 @@ def _normalize_hidden_states(
+ def normalize_offline_sample(raw, max_len: int):
+     """Normalize raw DFlash/Domino capture tensors without target projection."""
+ 
+-    input_ids = raw["input_ids"][:max_len].unsqueeze(0)
+-    loss_mask = raw["loss_mask"][:max_len].unsqueeze(0)
++    input_ids = _normalize_token_vector(raw, "input_ids", max_len)
++    loss_mask = _normalize_token_vector(raw, "loss_mask", max_len)
+     hidden_states = _normalize_hidden_states(
+         raw,
+         "hidden_states",
+@@ -65,11 +82,26 @@ def normalize_offline_sample(raw, max_len: int):
+         raise ValueError(
+             "offline DFlash-family samples require two consecutive supervised tokens"
+         )
+-    return {
++    normalized = {
+         "input_ids": input_ids,
+         "loss_mask": loss_mask,
+         "hidden_states": hidden_states,
+     }
++    if "target_last_hidden_states" in raw:
++        target_last_hidden_states = _normalize_hidden_states(
++            raw,
++            "target_last_hidden_states",
++            max_len,
++            description="DFlash target_last_hidden_states",
++        )
++        if target_last_hidden_states.shape[1] != input_ids.shape[1]:
++            raise ValueError(
++                "offline DFlash target_last_hidden_states length does not match "
++                f"input_ids: {target_last_hidden_states.shape[1]} != "
++                f"{input_ids.shape[1]}"
++            )
++        normalized["target_last_hidden_states"] = target_last_hidden_states
++    return normalized
+ 
+ 
+ def normalize_dspark_offline_sample(raw, max_len: int):
+@@ -118,6 +150,42 @@ def build_offline_reader(
+     )
+ 
+ 
++def build_dflash_offline_reader(
++    strategy,
++    hidden_states_path,
++    *,
++    run_id,
++    ttt_length,
++    max_len,
++):
++    """Build a DFlash reader that preserves optional teacher final states.
++
++    Legacy hard-label captures have three tensors. Teacher-distribution captures
++    opt into a fourth tensor. Inspecting one file keeps both schemas readable
++    while requiring every file in a given dataset to use one consistent schema.
++    """
++
++    from specforge.runtime.data_plane.feature_store import load_feature_file
++    from specforge.runtime.data_plane.offline_reader import (
++        OfflineManifestReader,
++        list_feature_files,
++    )
++
++    feature_keys = ["input_ids", "loss_mask", "hidden_states"]
++    files = list_feature_files(hidden_states_path)
++    if files and "target_last_hidden_states" in load_feature_file(files[0]):
++        feature_keys.append("target_last_hidden_states")
++    return OfflineManifestReader(
++        hidden_states_path,
++        run_id=run_id,
++        strategy=strategy,
++        feature_keys=tuple(feature_keys),
++        target_repr=None,
++        ttt_length=ttt_length,
++        max_len=max_len,
++    )
++
++
+ def build_dspark_offline_reader(
+     strategy,
+     hidden_states_path,
+@@ -256,6 +324,7 @@ __all__ = [
+     "build_dspark_collator",
+     "build_dspark_offline_normalizer",
+     "build_dspark_offline_reader",
++    "build_dflash_offline_reader",
+     "build_mtp_collator",
+     "build_mtp_offline_normalizer",
+     "build_mtp_offline_reader",
+diff --git a/specforge/algorithms/dflash/providers.py b/specforge/algorithms/dflash/providers.py
+index 06648c2..f12719a 100644
+--- a/specforge/algorithms/dflash/providers.py
++++ b/specforge/algorithms/dflash/providers.py
+@@ -11,8 +11,8 @@ from specforge.algorithms.common.defaults import (
+ from specforge.algorithms.common.hidden_states_data import (
+     NORMALIZER_ID,
+     build_collator,
++    build_dflash_offline_reader,
+     build_offline_normalizer,
+-    build_offline_reader,
+ )
+ from specforge.algorithms.common.providers import (
+     AlgorithmProviders,
+@@ -69,6 +69,15 @@ def resume_contract(_config, draft_model, training_model):
+         "dflash_lk_loss_type": training_model.lk_loss_type,
+         "dflash_kl_scale": float(training_model.kl_scale),
+         "dflash_kl_decay": float(training_model.kl_decay),
++        "dflash_distribution_loss": str(
++            getattr(training_model, "distribution_loss", "none")
++        ),
++        "dflash_distribution_weight": float(
++            getattr(training_model, "distribution_weight", 0.0)
++        ),
++        "dflash_distribution_temperature": float(
++            getattr(training_model, "distribution_temperature", 1.0)
++        ),
+     }
+     if getattr(draft_model, "candidate_selector", None) is not None:
+         method_config = dict(getattr(draft_model.config, "dflash_config", None) or {})
+@@ -237,7 +246,7 @@ def algorithm_providers() -> AlgorithmProviders:
+                         ("loss_mask", "loss_mask"),
+                     ),
+                 ),
+-                build_reader=partial(build_offline_reader, ALGORITHM_NAME),
++                build_reader=partial(build_dflash_offline_reader, ALGORITHM_NAME),
+                 build_normalizer=build_offline_normalizer,
+                 build_collator=collator,
+             ),
+diff --git a/specforge/algorithms/model_providers.py b/specforge/algorithms/model_providers.py
+index 1d58551..8ee7b32 100644
+--- a/specforge/algorithms/model_providers.py
++++ b/specforge/algorithms/model_providers.py
+@@ -398,6 +398,9 @@ def build_dflash_model(
+             lk_loss_type=cfg.training.lk_loss_type,
+             kl_scale=cfg.training.kl_scale,
+             kl_decay=cfg.training.kl_decay,
++            distribution_loss=cfg.training.distribution_loss,
++            distribution_weight=cfg.training.distribution_weight,
++            distribution_temperature=cfg.training.distribution_temperature,
+         ),
+     )
+ 
+diff --git a/specforge/config/schema.py b/specforge/config/schema.py
+index 5f08fed..8ef230f 100644
+--- a/specforge/config/schema.py
++++ b/specforge/config/schema.py
+@@ -585,6 +585,11 @@ class TrainingConfig(StrictConfigModel):
+     lk_loss_type: Optional[Literal["lambda", "alpha", "tv"]] = None
+     kl_scale: float = 1.0
+     kl_decay: float = 1.0
++    #: Optional full-vocabulary teacher-distribution objective. This is
++    #: distinct from ``lk_loss_type=tv``, which is hard-label ``1-p_gold``.
++    distribution_loss: Literal["none", "tv"] = "none"
++    distribution_weight: float = Field(default=0.0, ge=0.0, le=1.0)
++    distribution_temperature: float = Field(default=1.0, gt=0.0)
+     #: Compute the teacher target_p, draft logits and loss only at supervised
+     #: (loss-masked) positions instead of over the full sequence. Mathematically
+     #: equivalent (the mean denominator is rescaled) and saves memory/compute on
+@@ -649,6 +654,21 @@ class TrainingConfig(StrictConfigModel):
+     def _validate_training_shape(self):
+         if not 0.0 <= self.dpace_alpha <= 1.0:
+             raise ValueError("training.dpace_alpha must be in [0, 1]")
++        if self.distribution_loss == "none" and self.distribution_weight != 0.0:
++            raise ValueError(
++                "training.distribution_weight must be 0 when "
++                "training.distribution_loss='none'"
++            )
++        if self.distribution_loss == "tv" and self.distribution_weight <= 0.0:
++            raise ValueError(
++                "training.distribution_weight must be > 0 when "
++                "training.distribution_loss='tv'"
++            )
++        if self.distribution_loss != "none" and self.lk_loss_type is not None:
++            raise ValueError(
++                "training.distribution_loss cannot be combined with "
++                "training.lk_loss_type"
++            )
+         if not 0.0 < self.down_sample_ratio <= 1.0:
+             raise ValueError("training.down_sample_ratio must be in (0, 1]")
+         if not 0.0 < self.down_sample_ratio_min <= self.down_sample_ratio:
+diff --git a/specforge/training/strategies/base.py b/specforge/training/strategies/base.py
+index bdcbde6..74ebeb2 100644
+--- a/specforge/training/strategies/base.py
++++ b/specforge/training/strategies/base.py
+@@ -471,7 +471,7 @@ class DFlashTrainStrategy(DraftTrainStrategy):
+     def _device(self) -> torch.device:
+         return next(self.dflash_model.parameters()).device
+ 
+-    def _draft_attr(self, name: str, default: float) -> float:
++    def _model_attr(self, name: str, default: Any) -> Any:
+         """Read a schedule attribute from the draft model.
+ 
+         Under ``fsdp_sharding: NO_SHARD`` the backend wraps the draft in
+@@ -486,7 +486,10 @@ class DFlashTrainStrategy(DraftTrainStrategy):
+             inner = getattr(model, "module", None)
+             if isinstance(inner, nn.Module):
+                 model = inner
+-        return float(getattr(model, name, default))
++        return getattr(model, name, default)
++
++    def _draft_attr(self, name: str, default: float) -> float:
++        return float(self._model_attr(name, default))
+ 
+     def _selector_loss_alpha(self, ctx: Optional[StepContext]) -> float:
+         target = self._draft_attr("selector_loss_alpha", 0.0)
+@@ -528,7 +531,15 @@ class DFlashTrainStrategy(DraftTrainStrategy):
+         if ctx is not None:
+             model_inputs["collect_detailed_metrics"] = collect_detailed_metrics
+         target_last_hidden_states = t.get("target_last_hidden_states")
+-        if target_last_hidden_states is not None and collect_detailed_metrics:
++        distribution_loss = self._model_attr("distribution_loss", "none")
++        if distribution_loss != "none" and target_last_hidden_states is None:
++            raise ValueError(
++                "DFlash teacher distribution loss requires "
++                "target_last_hidden_states in every training batch"
++            )
++        if target_last_hidden_states is not None and (
++            collect_detailed_metrics or distribution_loss != "none"
++        ):
+             model_inputs["target_last_hidden_states"] = target_last_hidden_states.to(
+                 device, non_blocking=True
+             )
+diff --git a/tests/test_algorithms/test_offline_capture_layout.py b/tests/test_algorithms/test_offline_capture_layout.py
+index a7407f6..7e65ad6 100644
+--- a/tests/test_algorithms/test_offline_capture_layout.py
++++ b/tests/test_algorithms/test_offline_capture_layout.py
+@@ -104,6 +104,42 @@ class OfflineCaptureLayoutTest(unittest.TestCase):
+                         record["hidden_states"].shape[-1],
+                     )
+ 
++    def test_dspark_normalizer_accepts_single_batch_token_vectors(self):
++        raw = {
++            "input_ids": torch.tensor([[1, 2, 3]]),
++            "loss_mask": torch.tensor([[1, 1, 0]]),
++            "hidden_states": torch.randn(1, 3, 8),
++            "target_last_hidden_states": torch.randn(1, 3, 4),
++        }
++
++        normalizer = (
++            self.registry.resolve("dspark")
++            .providers.offline_for("text")
++            .build_normalizer(3)
++        )
++        ready = normalizer(raw)
++
++        self.assertEqual((1, 3), tuple(ready["input_ids"].shape))
++        self.assertEqual((1, 3), tuple(ready["loss_mask"].shape))
++        self.assertTrue(torch.equal(raw["input_ids"], ready["input_ids"]))
++        self.assertTrue(torch.equal(raw["loss_mask"], ready["loss_mask"]))
++
++    def test_dspark_normalizer_rejects_multi_batch_token_vectors(self):
++        raw = {
++            "input_ids": torch.tensor([[1, 2, 3], [4, 5, 6]]),
++            "loss_mask": torch.tensor([[1, 1, 0], [1, 1, 0]]),
++            "hidden_states": torch.randn(1, 3, 8),
++            "target_last_hidden_states": torch.randn(1, 3, 4),
++        }
++
++        normalizer = (
++            self.registry.resolve("dspark")
++            .providers.offline_for("text")
++            .build_normalizer(3)
++        )
++        with self.assertRaisesRegex(ValueError, r"input_ids.*\[seq\].*\[1, seq\]"):
++            normalizer(raw)
++
+     def test_dflash_family_normalizers_require_adjacent_supervision(self):
+         raw = {
+             "input_ids": torch.tensor([1, 2, 3]),
+diff --git a/tests/test_scripts/test_prepare_hidden_states.py b/tests/test_scripts/test_prepare_hidden_states.py
+index 13257f7..6cc9973 100644
+--- a/tests/test_scripts/test_prepare_hidden_states.py
++++ b/tests/test_scripts/test_prepare_hidden_states.py
+@@ -1,4 +1,5 @@
+ import gzip
++import json
+ import tempfile
+ import unittest
+ from pathlib import Path
+@@ -12,6 +13,7 @@ from scripts.prepare_hidden_states import (
+     _generate_shared_vocab_mapping,
+     _resolve_draft_vocab_size,
+     build_target_model,
++    load_pretokenized_capture_dataset,
+     parse_args,
+     resolve_offline_capture_plan,
+ )
+@@ -21,6 +23,31 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
+ 
+ 
+ class PrepareHiddenStatesCaptureLayersTest(unittest.TestCase):
++    def test_pretokenized_capture_dataset_preserves_exact_ids_and_masks(self):
++        records = [
++            {"id": "a", "input_ids": [10, 11, 5312, 1158], "loss_mask": [0, 0, 1, 1]},
++            {"id": "b", "input_ids": [20, 21, 151645], "loss_mask": [0, 1, 1]},
++        ]
++        args = SimpleNamespace(
++            data_path="", max_length=16, is_preformatted=False,
++            chat_template="qwen", cache_dir=None,
++            build_dataset_num_proc=1, num_samples=None,
++        )
++        plan = SimpleNamespace(loss_mask_filter=None)
++        with tempfile.TemporaryDirectory() as temporary_directory:
++            path = Path(temporary_directory) / "tokens.jsonl"
++            path.write_text("".join(json.dumps(row) + "\n" for row in records))
++            args.data_path = str(path)
++            dataset = load_pretokenized_capture_dataset(args, None, plan)
++
++        self.assertEqual(len(dataset), 2)
++        self.assertEqual(tuple(dataset[0]["input_ids"].shape), (1, 4))
++        self.assertEqual(tuple(dataset[0]["loss_mask"].shape), (1, 4))
++        self.assertEqual(tuple(dataset[0]["attention_mask"].shape), (1, 4))
++        self.assertEqual(dataset[0]["input_ids"].tolist(), [records[0]["input_ids"]])
++        self.assertEqual(dataset[0]["loss_mask"].tolist(), [records[0]["loss_mask"]])
++        self.assertEqual(dataset[0]["attention_mask"].tolist(), [[1, 1, 1, 1]])
++
+     def test_cli_defaults_to_legacy_eagle3_capture(self):
+         argv = [
+             "prepare_hidden_states.py",
+@@ -136,6 +163,30 @@ class PrepareHiddenStatesCaptureLayersTest(unittest.TestCase):
+                     self.assertTrue(plan.loss_mask_filter([0, 1, 1]))
+                     self.assertFalse(plan.loss_mask_filter([1, 0, 1]))
+ 
++    def test_dflash_tv_capture_opt_in_adds_target_last_hidden_states(self):
++        args = SimpleNamespace(
++            strategy="dflash",
++            target_model_path="target",
++            draft_model_config=str(REPO_ROOT / "configs" / "qwen3-8b-dflash.json"),
++            trust_remote_code=False,
++            cache_dir=None,
++            output_path="offline-features",
++            max_length=128,
++            include_target_last_hidden_states=True,
++        )
++        plan = resolve_offline_capture_plan(
++            args, SimpleNamespace(num_hidden_layers=40)
++        )
++        self.assertEqual(
++            {
++                "input_ids",
++                "loss_mask",
++                "hidden_states",
++                "target_last_hidden_states",
++            },
++            set(plan.layout.output_names),
++        )
++
+     def test_build_uses_dedicated_offline_loader(self):
+         config = SimpleNamespace(num_hidden_layers=32, dtype=None)
+         args = SimpleNamespace(
+@@ -293,6 +344,35 @@ class PrepareHiddenStatesSerializationTest(unittest.TestCase):
+ 
+ 
+ class PrepareHiddenStatesVocabMappingTest(unittest.TestCase):
++    def test_reuses_an_existing_valid_fixed_mapping(self):
++        with tempfile.TemporaryDirectory() as directory:
++            expected = Path(directory) / "vocab_mapping" / "vocab_mapping.pt"
++            expected.parent.mkdir(parents=True)
++            torch.save(
++                {
++                    "d2t": torch.zeros(4, dtype=torch.long),
++                    "t2d": torch.zeros(8, dtype=torch.bool),
++                },
++                expected,
++            )
++            with (
++                mock.patch(
++                    "scripts.prepare_hidden_states.generate_vocab_mapping_file"
++                ) as generate_mock,
++                mock.patch(
++                    "scripts.prepare_hidden_states.dist.get_rank", return_value=0
++                ),
++                mock.patch(
++                    "scripts.prepare_hidden_states.dist.broadcast_object_list"
++                ),
++            ):
++                actual = _generate_shared_vocab_mapping(
++                    object(), output_path=directory,
++                    target_vocab_size=8, draft_vocab_size=4,
++                )
++            self.assertEqual(actual, str(expected))
++            generate_mock.assert_not_called()
++
+     def test_prefers_resolved_draft_vocab_size(self):
+         config = SimpleNamespace(vocab_size=16, draft_vocab_size=8)
+         self.assertEqual(_resolve_draft_vocab_size(config), 8)
+diff --git a/tests/test_utils/test_dflash_losses.py b/tests/test_utils/test_dflash_losses.py
+index 9e4d22d..1fd062e 100644
+--- a/tests/test_utils/test_dflash_losses.py
++++ b/tests/test_utils/test_dflash_losses.py
+@@ -408,6 +408,81 @@ class TestDFlashLosses(unittest.TestCase):
+         want = _naive_dflash_loss(self.neg_log_q, self.binary_mask, gamma=None)
+         torch.testing.assert_close(got, want, rtol=0, atol=1e-10)
+ 
++    def test_teacher_distribution_tv_mixes_with_ce_and_detaches_teacher(self):
++        vocab_size = self.logits.shape[-1]
++        head = nn.Linear(4, vocab_size, bias=False).double()
++        with torch.no_grad():
++            head.weight.copy_(
++                torch.linspace(-0.7, 0.9, vocab_size * 4, dtype=torch.double)
++                .reshape(vocab_size, 4)
++            )
++        model = _make_model(
++            self.logits,
++            self.anchors,
++            self.keep_mask,
++            lm_head=head,
++            objective_chunk_blocks=0,
++            distribution_loss="tv",
++            distribution_weight=0.5,
++            distribution_temperature=1.0,
++        )
++        target_hidden = torch.randn_like(self.hidden_states, requires_grad=True)
++        loss, _accuracy, metrics = model(
++            input_ids=self.input_ids,
++            hidden_states=self.hidden_states,
++            loss_mask=self.loss_mask,
++            target_last_hidden_states=target_hidden,
++            collect_detailed_metrics=False,
++        )
++
++        label_offsets = torch.arange(self.logits.shape[2]).view(1, 1, -1)
++        safe_label_indices = (
++            self.anchors.unsqueeze(-1) + label_offsets
++        ).clamp(max=self.input_ids.shape[1] - 1)
++        aligned_teacher_hidden = model._aligned_target_hidden(
++            target_hidden.detach(), safe_label_indices
++        )
++        teacher_probs = F.softmax(head(aligned_teacher_hidden).float(), dim=-1)
++        draft_probs = torch.full_like(teacher_probs, 1.0 / vocab_size)
++        per_token_tv = 0.5 * (teacher_probs - draft_probs).abs().sum(dim=-1)
++        ce = torch.tensor(float(torch.log(torch.tensor(vocab_size))), dtype=torch.double)
++        tv = (per_token_tv.double() * self.binary_mask).sum() / self.binary_mask.sum()
++        want = 0.5 * ce + 0.5 * tv
++        # The implementation intentionally evaluates both softmaxes in FP32.
++        torch.testing.assert_close(loss, want, rtol=0, atol=1e-7)
++        self.assertIn("ce_loss", metrics["ratio_metrics"])
++        self.assertIn("tv_loss", metrics["ratio_metrics"])
++
++        loss.backward()
++        self.assertIsNone(target_hidden.grad)
++
++    def test_teacher_distribution_tv_requires_target_hidden_states(self):
++        model = _make_model(
++            self.logits,
++            self.anchors,
++            self.keep_mask,
++            distribution_loss="tv",
++            distribution_weight=0.5,
++        )
++        with self.assertRaisesRegex(ValueError, "target_last_hidden_states"):
++            model(
++                input_ids=self.input_ids,
++                hidden_states=self.hidden_states,
++                loss_mask=self.loss_mask,
++                collect_detailed_metrics=False,
++            )
++
++    def test_teacher_distribution_tv_rejects_legacy_lk_objective(self):
++        with self.assertRaisesRegex(ValueError, "lk_loss_type"):
++            _make_model(
++                self.logits,
++                self.anchors,
++                self.keep_mask,
++                lk_loss_type="tv",
++                distribution_loss="tv",
++                distribution_weight=0.5,
++            )
++
+     def test_dflash_exposes_additive_loss_and_accuracy_terms(self):
+         head = nn.Linear(4, self.logits.shape[-1], bias=False).double()
+         model = _make_model(

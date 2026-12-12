@@ -1,0 +1,11 @@
+.git
+.venv*
+.runtime
+checkpoints
+data
+outputs
+reports
+logs
+cache
+run
+__pycache__

@@ -1,0 +1,112 @@
+diff --git a/3rdparty/cutlass b/3rdparty/cutlass
+--- a/3rdparty/cutlass
++++ b/3rdparty/cutlass
+@@ -1 +1 @@
+-Subproject commit 57e3cfb47a2d9e0d46eb6335c3dc411498efa198
++Subproject commit 57e3cfb47a2d9e0d46eb6335c3dc411498efa198-dirty
+diff --git a/build_tools/utils.py b/build_tools/utils.py
+index d0f5eab4..19c1e237 100644
+--- a/build_tools/utils.py
++++ b/build_tools/utils.py
+@@ -191,9 +191,9 @@ def cuda_toolkit_include_path() -> Tuple[str, str]:
+         if nvcc_bin is not None:
+             cuda_home = Path(nvcc_bin.rstrip("/bin/nvcc")) / "include"
+     if cuda_home is None:
+-        # Last-ditch guess in /usr/local/cuda
+-        if Path("/usr/local/cuda").is_dir():
+-            cuda_home = Path("/usr/local/cuda") / "include"
++        # Last-ditch guess in /root/hujiajun/SlimeRL/.runtime/cuda-13.0
++        if Path("/root/hujiajun/SlimeRL/.runtime/cuda-13.0").is_dir():
++            cuda_home = Path("/root/hujiajun/SlimeRL/.runtime/cuda-13.0") / "include"
+     return cuda_home
+ 
+ 
+@@ -215,8 +215,8 @@ def nvcc_path() -> Tuple[str, str]:
+             cuda_home = Path(nvcc_bin.rstrip("/bin/nvcc"))
+             nvcc_bin = Path(nvcc_bin)
+     if nvcc_bin is None:
+-        # Last-ditch guess in /usr/local/cuda
+-        cuda_home = Path("/usr/local/cuda")
++        # Last-ditch guess in /root/hujiajun/SlimeRL/.runtime/cuda-13.0
++        cuda_home = Path("/root/hujiajun/SlimeRL/.runtime/cuda-13.0")
+         nvcc_bin = cuda_home / "bin" / "nvcc"
+     if not nvcc_bin.is_file():
+         raise FileNotFoundError(f"Could not find NVCC at {nvcc_bin}")
+diff --git a/qa/L0_jax_distributed_unittest/test.sh b/qa/L0_jax_distributed_unittest/test.sh
+index c62d7a4b..f5c7abb5 100644
+--- a/qa/L0_jax_distributed_unittest/test.sh
++++ b/qa/L0_jax_distributed_unittest/test.sh
+@@ -1,7 +1,7 @@
+ # Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ #
+ # See LICENSE for license information.
+-export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
++export TRITON_PTXAS_PATH=/root/hujiajun/SlimeRL/.runtime/cuda-13.0/bin/ptxas
+ 
+ function error_exit() {
+     echo "Error: $1"
+diff --git a/qa/L0_jax_unittest/test.sh b/qa/L0_jax_unittest/test.sh
+index 12bb027b..110ae291 100644
+--- a/qa/L0_jax_unittest/test.sh
++++ b/qa/L0_jax_unittest/test.sh
+@@ -1,7 +1,7 @@
+ # Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ #
+ # See LICENSE for license information.
+-export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
++export TRITON_PTXAS_PATH=/root/hujiajun/SlimeRL/.runtime/cuda-13.0/bin/ptxas
+ 
+ set -x
+ 
+diff --git a/qa/L1_jax_distributed_unittest/test.sh b/qa/L1_jax_distributed_unittest/test.sh
+index 4f92d1c7..e782bbd0 100644
+--- a/qa/L1_jax_distributed_unittest/test.sh
++++ b/qa/L1_jax_distributed_unittest/test.sh
+@@ -1,7 +1,7 @@
+ # Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ #
+ # See LICENSE for license information.
+-export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
++export TRITON_PTXAS_PATH=/root/hujiajun/SlimeRL/.runtime/cuda-13.0/bin/ptxas
+ 
+ function test_fail() {
+     RET=1
+diff --git a/qa/L2_jax_distributed_unittest/test.sh b/qa/L2_jax_distributed_unittest/test.sh
+index 04fbdf16..2a5deda3 100644
+--- a/qa/L2_jax_distributed_unittest/test.sh
++++ b/qa/L2_jax_distributed_unittest/test.sh
+@@ -1,7 +1,7 @@
+ # Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ #
+ # See LICENSE for license information.
+-export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
++export TRITON_PTXAS_PATH=/root/hujiajun/SlimeRL/.runtime/cuda-13.0/bin/ptxas
+ 
+ set -xe
+ 
+diff --git a/qa/L2_jax_unittest/test.sh b/qa/L2_jax_unittest/test.sh
+index 38cbc8ad..0dd989e9 100644
+--- a/qa/L2_jax_unittest/test.sh
++++ b/qa/L2_jax_unittest/test.sh
+@@ -1,7 +1,7 @@
+ # Copyright (c) 2022-2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+ #
+ # See LICENSE for license information.
+-export TRITON_PTXAS_PATH=/usr/local/cuda/bin/ptxas
++export TRITON_PTXAS_PATH=/root/hujiajun/SlimeRL/.runtime/cuda-13.0/bin/ptxas
+ 
+ set -x
+ 
+diff --git a/transformer_engine/common/__init__.py b/transformer_engine/common/__init__.py
+index 40933f17..a090545f 100644
+--- a/transformer_engine/common/__init__.py
++++ b/transformer_engine/common/__init__.py
+@@ -313,7 +313,7 @@ def _load_cuda_library_from_system(lib_name: str):
+         os.environ.get(f"{lib_name.upper()}_PATH"),
+         os.environ.get("CUDA_HOME"),
+         os.environ.get("CUDA_PATH"),
+-        "/usr/local/cuda",
++        "/root/hujiajun/SlimeRL/.runtime/cuda-13.0",
+     )
+ 
+     for path in paths:

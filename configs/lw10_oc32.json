@@ -1,0 +1,20 @@
+{
+  "start": "official A0/D0; fresh optimizer/scheduler/RNG",
+  "updates": 512,
+  "training_gpus": 4,
+  "rollout_gpus": 4,
+  "tensor_parallel": 2,
+  "global_batch": 2048,
+  "prompts_per_rollout": 256,
+  "trajectories_per_prompt": 8,
+  "staleness": 1,
+  "first_rollout_staleness": 0,
+  "loss_weight": 10,
+  "anchors_per_response": 64,
+  "objective_chunk_blocks": 32,
+  "forward_chunk_blocks": 32,
+  "loss_decay_gamma": 7,
+  "drafter_layers": "all 5",
+  "checkpoint_verification": "background_bounded_1",
+  "note": "Documentation summary; executable configuration is worktrees/slime-lw10/async_s1/config.py and baseline/argv.json"
+}

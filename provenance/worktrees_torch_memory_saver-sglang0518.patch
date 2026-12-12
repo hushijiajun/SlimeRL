@@ -1,0 +1,26 @@
+diff --git a/scripts/build_in_docker.sh b/scripts/build_in_docker.sh
+index c88c597..bbc2c96 100644
+--- a/scripts/build_in_docker.sh
++++ b/scripts/build_in_docker.sh
+@@ -8,7 +8,7 @@ set -euxo pipefail
+ ${PYTHON_ROOT_PATH}/bin/pip install --no-cache-dir setuptools==75.0.0 wheel==0.41.0
+ export CUDA_VERSION=${CUDA_VERSION}
+ mkdir -p /usr/lib/${ARCH}-linux-gnu/
+-ln -s /usr/local/cuda-${CUDA_VERSION}/targets/${LIBCUDA_ARCH}-linux/lib/stubs/libcuda.so /usr/lib/${ARCH}-linux-gnu/libcuda.so
++ln -s /root/hujiajun/SlimeRL/.runtime/cuda-13.0-${CUDA_VERSION}/targets/${LIBCUDA_ARCH}-linux/lib/stubs/libcuda.so /usr/lib/${ARCH}-linux-gnu/libcuda.so
+ 
+ cd /app
+ export TMS_CUDA_MAJOR="${CUDA_VERSION%%.*}"
+diff --git a/setup.py b/setup.py
+index b47c27e..0821580 100644
+--- a/setup.py
++++ b/setup.py
+@@ -20,7 +20,7 @@ def _find_platform_home(platform):
+             if compiler_path is not None:
+                 home = os.path.dirname(os.path.dirname(compiler_path))
+             else:
+-                home = '/usr/local/cuda'
++                home = '/root/hujiajun/SlimeRL/.runtime/cuda-13.0'
+     else:  # rocm/hip
+         # Find ROCm home
+         home = os.environ.get('ROCM_HOME') or os.environ.get('ROCM_PATH')

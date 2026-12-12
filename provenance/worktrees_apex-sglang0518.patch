@@ -1,0 +1,6 @@
+diff --git a/apex/contrib/csrc/cudnn-frontend b/apex/contrib/csrc/cudnn-frontend
+--- a/apex/contrib/csrc/cudnn-frontend
++++ b/apex/contrib/csrc/cudnn-frontend
+@@ -1 +1 @@
+-Subproject commit 171a7a986f7fbd9ed71bd0cf3c7ad4f55843d6b3
++Subproject commit 171a7a986f7fbd9ed71bd0cf3c7ad4f55843d6b3-dirty

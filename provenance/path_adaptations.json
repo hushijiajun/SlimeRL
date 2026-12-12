@@ -1,0 +1,87 @@
+[
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_long512.py",
+    "before_sha256": "fecc3b5db4cf3a57cdfffeef23b3cc957b9c9d1b4fa1d2ee4f678888466e495f",
+    "after_sha256": "4105ab7138817f3d58568ba9eba580358a7039442f3899bf68fa0d4501e0c5d0"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/d6_c_joint_updates_lrfix.py",
+    "before_sha256": "c5e739f81ebdfc16b4554ed4943ef23c22198f8ee1054290119191ccae8784f5",
+    "after_sha256": "4f5672ece430c7ef3a38d38e69a16ef2064d43107e046f3fbc2a90865c48f5cb"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_lrx_e0s10000_lw1p0_long512.py",
+    "before_sha256": "83afcef10e95057b08826b6464cce2bf5245b09f4a6c9ce31da830fadd86248a",
+    "after_sha256": "df829e32bef076e075c776b159e3fae52dea736f40b191cb2cbd1833d21639c7"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/d6_c_joint_updates.py",
+    "before_sha256": "ca253b52b735defd1bf6d778cd2da6ea612d1a9ddc6b8670f488d38ef0d03150",
+    "after_sha256": "2b45217c530cbf1710ee6268bb9d07c7a3affd7afd511a7aebe66f130bcfb35c"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_lrx_e0s10000_lw10_long512.py",
+    "before_sha256": "24182d431fbcba6efa11ba325d6fdc500c42d1aa78814335a8417aaf85af4042",
+    "after_sha256": "95a19657f4ddf5210fc41be0b0e597b6a1f2f03130cfdfed8976adb13b7e3cc0"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/d5_joint_update.py",
+    "before_sha256": "0259494a6c9889e32fde3528fe82c70dda49079c0aaa500894355502c36f352c",
+    "after_sha256": "50fed0f5fd7ba88094a2d9bc74ab12afd2ee227583a0cc6a0436ff62936fa1dd"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_lrx_e0s10000_a512_lw1p0_long512.py",
+    "before_sha256": "93658aa59edcc2463fb1ae38a681e7422afbc7874a4a683386ad067d017f10b1",
+    "after_sha256": "29282842ad8d828c0b86fb6c98378a8aa54ad930464c829e788bffc32b1cd258"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/d6_c_single_step_gate_after_fix.py",
+    "before_sha256": "1662af4b29e28c13d2f279c5d193744c32fa73d869d6ab010fe9c37b95f04aff",
+    "after_sha256": "4a98216064deb753005d74a1b75403a0f6b115de29dc4dc3458002fca492cc51"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_random_seed42_long512.py",
+    "before_sha256": "02e924f12b2f3cc36aeaaf493bdcb331d3aca12c6cabc15a562086289d92c5be",
+    "after_sha256": "0478cee1bdee3887d9edf46b3f2851826af98dbda794635ee96cdaa6e44d6fd6"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_lrx_e0s10000_seed_decoupled_long512.py",
+    "before_sha256": "b32a17003f4197a286392a7d5c74358fffae4b0b9ba0f681d48305e72a7b1304",
+    "after_sha256": "c2c2236fe321ab530156c7e8fb1d56b06b16a2f2acd91bffaa2fb2b994c73600"
+  },
+  {
+    "file": "worktrees/slime-lw10/tools/joint_dflash_lrx_e0s10000_long512.py",
+    "before_sha256": "ba4035d56bd44d277cf59e11e8e1e1cb08e478fba23a364166bdeca924c56cb0",
+    "after_sha256": "a57215637d3d151a0c896254d202d983b0ec60a78a6fda9a7deb4e1499e5c323"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/config.py",
+    "before_sha256": "55c41c388a11dc4d6b9b0fc4600654502c797474f30da64cd361b7f86044ba5f",
+    "after_sha256": "ca5131162e06ae06e7d284f264cc94b2dc467a7c8b7eaccddfb6f14f86526a00"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/baseline/frozen_dflash_formal.py",
+    "before_sha256": "f3ce6b8c0bd346b244dd56f8dcead44a6e3fecd47a7c488d8f404a7e88f53a7a",
+    "after_sha256": "fe81ccf67c7563d3af6c07c2506bf652d45490d8597b55b3baef4131f3480df0"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/baseline/build_joint_dflash_lrx_e0s10000_lw10_long512_args.py",
+    "before_sha256": "723f4b878ec2ef4f819574527dee872e49d9d55c0ce838de3e50661fe9df417f",
+    "after_sha256": "9b9ab23d4ed5560e6831f610e7b6939aceb35faa8fd581d0ddaf269835dbcd55"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/baseline/d5_build_args.py",
+    "before_sha256": "c03e0816b7f97a150cb6fbefd39a2af044b89ecec3dc0ee9363e7c3191eb4b0e",
+    "after_sha256": "050d15701b574c079d167d5d9378cd6d80b35b9a97adc0df85d5ba69ac01912e"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/baseline/project_tools/frozen_official_dapo_l8k_lp.py",
+    "before_sha256": "a64f83d3dacc1b15a3bca847ab8201c3d7b2fd4478cc1b5ca619d15db34c1c7b",
+    "after_sha256": "9bb7dd578535757ef9a24dad46673477ece113767664323152f7bcac3d17892d"
+  },
+  {
+    "file": "worktrees/slime-lw10/async_s1/baseline/project_tools/online_dflash_joint/d0_control.py",
+    "before_sha256": "9ba7396eea046acdfef0adee3b81b92114f937b0f58f4db0949c4b0e44a1c13a",
+    "after_sha256": "90cfb3af6c4c4bfdf48aa8198f492a0b8ff2284165ed3475b46a94837303b521"
+  }
+]

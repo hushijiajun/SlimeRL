@@ -1,0 +1,17 @@
+# Build at repo root after exporting local/runtime.tar.gz.
+# Example only; requires a compatible host NVIDIA driver.
+FROM ubuntu:24.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && apt-get install -y --no-install-recommends \
+ bash ca-certificates git rsync procps util-linux python3 build-essential \
+ libnuma1 libibverbs1 librdmacm1 libgomp1 libssl3t64 libffi8 libtinfo6 \
+ liblzma5 zlib1g libbz2-1.0 libexpat1 libsqlite3-0 libncursesw6 libreadline8t64 \
+ && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/SlimeRL
+COPY . /opt/SlimeRL
+RUN tar -xzf local/runtime.tar.gz -C /opt/SlimeRL \
+ && python3 scripts/relocate_runtime.py --from-root "$(cat local/exported-runtime-root.txt)" \
+ && rm local/runtime.tar.gz
+SHELL ["/bin/bash", "-lc"]
+CMD ["bash"]
+# docker run --gpus all --shm-size=256g --ipc=private --network=host ...

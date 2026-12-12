@@ -1,0 +1,37 @@
+{
+  "status": "READY",
+  "case": "qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_oc32_bgverify_async_s1",
+  "worktree": "/root/hujiajun/SlimeRL/worktrees/slime-lw10-official-a0-oc32-bgverify-20261209",
+  "start_update": 0,
+  "max_staleness": 1,
+  "objective_chunk_blocks": 32,
+  "forward_chunk_blocks": 32,
+  "actor": "/root/hujiajun/SlimeRL/checkpoints/fresh_comparison/qwen3_8b_official_dflash/Qwen3-8B",
+  "draft": "/root/hujiajun/SlimeRL/checkpoints/fresh_comparison/qwen3_8b_official_dflash/Qwen3-8B-DFlash-b16",
+  "fresh_optimizer_rng_scheduler": true,
+  "changes_vs_previous_official_a0_argv": [
+    {
+      "option": "--save",
+      "before": "/root/hujiajun/SlimeRL/outputs/experiments/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_async_s1",
+      "after": "/root/hujiajun/SlimeRL/outputs/experiments/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_oc32_bgverify_async_s1"
+    },
+    {
+      "option": "--dump-details",
+      "before": "/root/hujiajun/SlimeRL/reports/joint_loss_function/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_async_s1/dumps",
+      "after": "/root/hujiajun/SlimeRL/reports/joint_loss_function/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_oc32_bgverify_async_s1/dumps"
+    },
+    {
+      "option": "--online-dflash-objective-chunk-blocks",
+      "before": "4",
+      "after": "32"
+    },
+    {
+      "option": "--save-hf",
+      "before": "/root/hujiajun/SlimeRL/outputs/experiments/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_async_s1/pairs/actor_iter_{rollout_id}",
+      "after": "/root/hujiajun/SlimeRL/outputs/experiments/qwen3_8b_dapo_joint_dflash_official_b16_a64_lw10_long512_ps3407_gs271828_from_a0_oc32_bgverify_async_s1/pairs/actor_iter_{rollout_id}"
+    }
+  ],
+  "startup_guard_tests": "5 PASS",
+  "models_manifest": "/root/hujiajun/SlimeRL/checkpoints/fresh_comparison/qwen3_8b_official_dflash/READY.json",
+  "checkpoint_verification": "background_bounded_1"
+}

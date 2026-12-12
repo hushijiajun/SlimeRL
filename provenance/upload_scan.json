@@ -1,0 +1,7 @@
+{
+  "credential_pattern_hits": [],
+  "note": "Only private-key marker is an upstream mTLS test fixture. Excluded test file from sharing; runtime/inputs/logs/user config excluded.",
+  "public_test_fixture_exclusions": [
+    "worktrees/sglang-v0.5.18/sgl-model-gateway/tests/security/mtls_test.rs"
+  ]
+}

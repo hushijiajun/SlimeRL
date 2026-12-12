@@ -1,0 +1,1503 @@
+{
+  "python": "3.12.12 (main, Feb 12 2026, 00:42:14) [Clang 21.1.4 ]",
+  "platform": "Linux-5.10.134-19.103.al8.x86_64-x86_64-with-glibc2.39",
+  "packages": [
+    {
+      "name": "absl-py",
+      "version": "2.5.0",
+      "direct_url": null
+    },
+    {
+      "name": "accelerate",
+      "version": "1.15.0",
+      "direct_url": null
+    },
+    {
+      "name": "aiohappyeyeballs",
+      "version": "2.7.1",
+      "direct_url": null
+    },
+    {
+      "name": "aiohttp",
+      "version": "3.14.3",
+      "direct_url": null
+    },
+    {
+      "name": "aiohttp-cors",
+      "version": "0.8.1",
+      "direct_url": null
+    },
+    {
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "direct_url": null
+    },
+    {
+      "name": "airportsdata",
+      "version": "20260905",
+      "direct_url": null
+    },
+    {
+      "name": "annotated-doc",
+      "version": "0.0.5",
+      "direct_url": null
+    },
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "anthropic",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "antlr4-python3-runtime",
+      "version": "4.9.3",
+      "direct_url": null
+    },
+    {
+      "name": "anyio",
+      "version": "4.15.1",
+      "direct_url": null
+    },
+    {
+      "name": "apache-tvm-ffi",
+      "version": "0.1.11",
+      "direct_url": null
+    },
+    {
+      "name": "apex",
+      "version": "0.1",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///root/hujiajun/SlimeRL/worktrees/apex-sglang0518"
+      }
+    },
+    {
+      "name": "asttokens",
+      "version": "3.0.2",
+      "direct_url": null
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "av",
+      "version": "18.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "blake3",
+      "version": "1.0.9",
+      "direct_url": null
+    },
+    {
+      "name": "blobfile",
+      "version": "3.0.0",
+      "direct_url": null
+    },
+    {
+      "name": "bracex",
+      "version": "3.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "build",
+      "version": "1.6.1",
+      "direct_url": null
+    },
+    {
+      "name": "certifi",
+      "version": "2026.7.22",
+      "direct_url": null
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.1",
+      "direct_url": null
+    },
+    {
+      "name": "click",
+      "version": "8.5.0",
+      "direct_url": null
+    },
+    {
+      "name": "cloudpickle",
+      "version": "3.1.2",
+      "direct_url": null
+    },
+    {
+      "name": "cmake",
+      "version": "4.4.3",
+      "direct_url": null
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "direct_url": null
+    },
+    {
+      "name": "colorful",
+      "version": "0.5.8",
+      "direct_url": null
+    },
+    {
+      "name": "compressed-tensors",
+      "version": "0.18.0",
+      "direct_url": null
+    },
+    {
+      "name": "connectrpc",
+      "version": "0.11.1",
+      "direct_url": null
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-bindings",
+      "version": "13.4.1",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-core",
+      "version": "1.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-pathfinder",
+      "version": "1.8.1",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-python",
+      "version": "13.4.1",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-tile",
+      "version": "1.6.0rc5",
+      "direct_url": null
+    },
+    {
+      "name": "cuda-toolkit",
+      "version": "13.0.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "datasets",
+      "version": "5.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "dill",
+      "version": "0.4.1",
+      "direct_url": null
+    },
+    {
+      "name": "diskcache",
+      "version": "5.6.3",
+      "direct_url": null
+    },
+    {
+      "name": "distlib",
+      "version": "0.4.3",
+      "direct_url": null
+    },
+    {
+      "name": "distro",
+      "version": "1.9.0",
+      "direct_url": null
+    },
+    {
+      "name": "dockerfile-parse",
+      "version": "2.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "docstring_parser",
+      "version": "0.18.0",
+      "direct_url": null
+    },
+    {
+      "name": "e2b",
+      "version": "2.49.1",
+      "direct_url": null
+    },
+    {
+      "name": "easydict",
+      "version": "1.13",
+      "direct_url": null
+    },
+    {
+      "name": "einops",
+      "version": "0.8.2",
+      "direct_url": null
+    },
+    {
+      "name": "executing",
+      "version": "2.2.1",
+      "direct_url": null
+    },
+    {
+      "name": "fake_int4_quant_cuda",
+      "version": "0.0.0",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///root/hujiajun/SlimeRL/upstream/slime/slime/backends/megatron_utils/kernels/int4_qat"
+      }
+    },
+    {
+      "name": "fastapi",
+      "version": "0.141.1",
+      "direct_url": null
+    },
+    {
+      "name": "filelock",
+      "version": "3.32.7",
+      "direct_url": null
+    },
+    {
+      "name": "fla-core",
+      "version": "0.4.2",
+      "direct_url": null
+    },
+    {
+      "name": "flash-attn-4",
+      "version": "4.0.0b19",
+      "direct_url": null
+    },
+    {
+      "name": "flash-linear-attention",
+      "version": "0.4.2",
+      "direct_url": null
+    },
+    {
+      "name": "flashinfer-python",
+      "version": "0.6.17",
+      "direct_url": null
+    },
+    {
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "direct_url": null
+    },
+    {
+      "name": "google-api-core",
+      "version": "2.37.0",
+      "direct_url": null
+    },
+    {
+      "name": "google-auth",
+      "version": "2.58.0",
+      "direct_url": null
+    },
+    {
+      "name": "googleapis-common-protos",
+      "version": "1.75.3",
+      "direct_url": null
+    },
+    {
+      "name": "griffe",
+      "version": "1.15.0",
+      "direct_url": null
+    },
+    {
+      "name": "griffelib",
+      "version": "2.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "grpcio",
+      "version": "1.84.0",
+      "direct_url": null
+    },
+    {
+      "name": "grpcio-health-checking",
+      "version": "1.81.1",
+      "direct_url": null
+    },
+    {
+      "name": "grpcio-reflection",
+      "version": "1.81.1",
+      "direct_url": null
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "direct_url": null
+    },
+    {
+      "name": "h2",
+      "version": "4.4.1",
+      "direct_url": null
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "hpack",
+      "version": "4.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "httpcore",
+      "version": "1.0.9",
+      "direct_url": null
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.13.0",
+      "direct_url": null
+    },
+    {
+      "name": "httpx",
+      "version": "0.28.1",
+      "direct_url": null
+    },
+    {
+      "name": "httpx-sse",
+      "version": "0.4.3",
+      "direct_url": null
+    },
+    {
+      "name": "httpx2",
+      "version": "2.13.0",
+      "direct_url": null
+    },
+    {
+      "name": "huggingface_hub",
+      "version": "1.31.0",
+      "direct_url": null
+    },
+    {
+      "name": "humming-kernels",
+      "version": "0.1.10",
+      "direct_url": null
+    },
+    {
+      "name": "hyperframe",
+      "version": "6.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "idna",
+      "version": "3.19",
+      "direct_url": null
+    },
+    {
+      "name": "importlib_metadata",
+      "version": "9.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "interegular",
+      "version": "0.3.3",
+      "direct_url": null
+    },
+    {
+      "name": "ipython",
+      "version": "9.17.1",
+      "direct_url": null
+    },
+    {
+      "name": "ipython_pygments_lexers",
+      "version": "1.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "jedi",
+      "version": "0.20.0",
+      "direct_url": null
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "direct_url": null
+    },
+    {
+      "name": "jiter",
+      "version": "0.17.0",
+      "direct_url": null
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "direct_url": null
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "direct_url": null
+    },
+    {
+      "name": "kernels",
+      "version": "0.14.1",
+      "direct_url": null
+    },
+    {
+      "name": "kernels-data",
+      "version": "0.16.2",
+      "direct_url": null
+    },
+    {
+      "name": "lark",
+      "version": "1.3.1",
+      "direct_url": null
+    },
+    {
+      "name": "linkify-it-py",
+      "version": "2.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "llguidance",
+      "version": "1.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "llvmlite",
+      "version": "0.47.0",
+      "direct_url": null
+    },
+    {
+      "name": "loguru",
+      "version": "0.7.3",
+      "direct_url": null
+    },
+    {
+      "name": "lxml",
+      "version": "6.1.3",
+      "direct_url": null
+    },
+    {
+      "name": "Markdown",
+      "version": "3.10.3",
+      "direct_url": null
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.3",
+      "direct_url": null
+    },
+    {
+      "name": "matplotlib-inline",
+      "version": "0.2.2",
+      "direct_url": null
+    },
+    {
+      "name": "mcp",
+      "version": "1.30.0",
+      "direct_url": null
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "mdit-py-plugins",
+      "version": "0.6.1",
+      "direct_url": null
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2",
+      "direct_url": null
+    },
+    {
+      "name": "megatron-core",
+      "version": "0.16.0rc0",
+      "direct_url": {
+        "url": "file:///root/hujiajun/SlimeRL/worktrees/Megatron-LM-slime",
+        "dir_info": {
+          "editable": true
+        }
+      }
+    },
+    {
+      "name": "memray",
+      "version": "1.20.0",
+      "direct_url": null
+    },
+    {
+      "name": "mistral_common",
+      "version": "1.11.7",
+      "direct_url": null
+    },
+    {
+      "name": "ml_dtypes",
+      "version": "0.5.4",
+      "direct_url": null
+    },
+    {
+      "name": "modelscope",
+      "version": "1.40.1",
+      "direct_url": null
+    },
+    {
+      "name": "modelscope-hub",
+      "version": "0.4.3",
+      "direct_url": null
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "msgpack",
+      "version": "1.2.2",
+      "direct_url": null
+    },
+    {
+      "name": "msgspec",
+      "version": "0.21.1",
+      "direct_url": null
+    },
+    {
+      "name": "multidict",
+      "version": "6.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "multiprocess",
+      "version": "0.70.19",
+      "direct_url": null
+    },
+    {
+      "name": "nccl4py",
+      "version": "0.5.0",
+      "direct_url": null
+    },
+    {
+      "name": "nest-asyncio",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "networkx",
+      "version": "3.6.1",
+      "direct_url": null
+    },
+    {
+      "name": "ninja",
+      "version": "1.13.2",
+      "direct_url": null
+    },
+    {
+      "name": "numba",
+      "version": "0.65.1",
+      "direct_url": null
+    },
+    {
+      "name": "numpy",
+      "version": "1.26.4",
+      "direct_url": null
+    },
+    {
+      "name": "nvdlfw_inspect",
+      "version": "0.2.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cublas",
+      "version": "13.1.1.3",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-cccl",
+      "version": "13.3.4.2.1",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-crt",
+      "version": "13.4.59",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-cupti",
+      "version": "13.0.85",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-nvcc",
+      "version": "13.4.59",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-nvdisasm",
+      "version": "13.4.49",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-nvrtc",
+      "version": "13.0.88",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cuda-runtime",
+      "version": "13.0.96",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cudnn-cu13",
+      "version": "9.20.0.48",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cudnn-frontend",
+      "version": "1.29.0",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cufft",
+      "version": "12.0.0.61",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cufile",
+      "version": "1.15.1.6",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-curand",
+      "version": "10.4.0.35",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cusolver",
+      "version": "12.0.4.66",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cusparse",
+      "version": "12.6.3.3",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cusparselt-cu13",
+      "version": "0.8.1",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cutlass-dsl",
+      "version": "4.6.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-base",
+      "version": "4.6.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-core",
+      "version": "4.6.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-cu12",
+      "version": "4.6.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-cutlass-dsl-libs-cu13",
+      "version": "4.6.2",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-mathdx",
+      "version": "25.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-ml-py",
+      "version": "13.610.43",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-modelopt",
+      "version": "0.46.1",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-nccl-cu13",
+      "version": "2.29.7",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-nvjitlink",
+      "version": "13.4.52",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-nvshmem-cu13",
+      "version": "3.4.5",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-nvtx",
+      "version": "13.0.85",
+      "direct_url": null
+    },
+    {
+      "name": "nvidia-nvvm",
+      "version": "13.4.59",
+      "direct_url": null
+    },
+    {
+      "name": "omegaconf",
+      "version": "2.3.1",
+      "direct_url": null
+    },
+    {
+      "name": "onnx",
+      "version": "1.22.0",
+      "direct_url": null
+    },
+    {
+      "name": "onnx-ir",
+      "version": "1.0.0",
+      "direct_url": null
+    },
+    {
+      "name": "onnxscript",
+      "version": "0.7.2",
+      "direct_url": null
+    },
+    {
+      "name": "openai",
+      "version": "2.6.1",
+      "direct_url": null
+    },
+    {
+      "name": "openai-agents",
+      "version": "0.4.2",
+      "direct_url": null
+    },
+    {
+      "name": "openai-harmony",
+      "version": "0.0.4",
+      "direct_url": null
+    },
+    {
+      "name": "opencensus",
+      "version": "0.11.4",
+      "direct_url": null
+    },
+    {
+      "name": "opencensus-context",
+      "version": "0.1.3",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.44.0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-common",
+      "version": "1.44.0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-exporter-otlp-proto-http",
+      "version": "1.44.0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-exporter-prometheus",
+      "version": "0.65b0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-proto",
+      "version": "1.44.0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-sdk",
+      "version": "1.44.0",
+      "direct_url": null
+    },
+    {
+      "name": "opentelemetry-semantic-conventions",
+      "version": "0.65b0",
+      "direct_url": null
+    },
+    {
+      "name": "orjson",
+      "version": "3.12.0",
+      "direct_url": null
+    },
+    {
+      "name": "outlines",
+      "version": "0.1.11",
+      "direct_url": null
+    },
+    {
+      "name": "outlines_core",
+      "version": "0.1.26",
+      "direct_url": null
+    },
+    {
+      "name": "packaging",
+      "version": "26.3",
+      "direct_url": null
+    },
+    {
+      "name": "pandas",
+      "version": "3.0.5",
+      "direct_url": null
+    },
+    {
+      "name": "parso",
+      "version": "0.8.7",
+      "direct_url": null
+    },
+    {
+      "name": "partial-json-parser",
+      "version": "0.2.1.1.post7",
+      "direct_url": null
+    },
+    {
+      "name": "pexpect",
+      "version": "4.9.0",
+      "direct_url": null
+    },
+    {
+      "name": "pillow",
+      "version": "12.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "pip",
+      "version": "26.2.1",
+      "direct_url": null
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.11.8",
+      "direct_url": null
+    },
+    {
+      "name": "pluggy",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "prometheus_client",
+      "version": "0.26.0",
+      "direct_url": null
+    },
+    {
+      "name": "prompt_toolkit",
+      "version": "3.0.53",
+      "direct_url": null
+    },
+    {
+      "name": "propcache",
+      "version": "0.5.4",
+      "direct_url": null
+    },
+    {
+      "name": "proto-plus",
+      "version": "1.28.4",
+      "direct_url": null
+    },
+    {
+      "name": "protobuf",
+      "version": "6.33.6",
+      "direct_url": null
+    },
+    {
+      "name": "protobuf-py",
+      "version": "0.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "protobuf-py-ext",
+      "version": "0.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "psutil",
+      "version": "7.2.2",
+      "direct_url": null
+    },
+    {
+      "name": "ptyprocess",
+      "version": "0.7.0",
+      "direct_url": null
+    },
+    {
+      "name": "PuLP",
+      "version": "3.3.2",
+      "direct_url": null
+    },
+    {
+      "name": "pure_eval",
+      "version": "0.2.4",
+      "direct_url": null
+    },
+    {
+      "name": "py-spy",
+      "version": "0.4.2",
+      "direct_url": null
+    },
+    {
+      "name": "pyarrow",
+      "version": "25.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "pyasn1",
+      "version": "0.6.4",
+      "direct_url": null
+    },
+    {
+      "name": "pyasn1_modules",
+      "version": "0.4.2",
+      "direct_url": null
+    },
+    {
+      "name": "pybase64",
+      "version": "1.5.0",
+      "direct_url": null
+    },
+    {
+      "name": "pybind11",
+      "version": "3.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "pycountry",
+      "version": "26.2.16",
+      "direct_url": null
+    },
+    {
+      "name": "pycparser",
+      "version": "3.0",
+      "direct_url": null
+    },
+    {
+      "name": "pycryptodomex",
+      "version": "3.23.0",
+      "direct_url": null
+    },
+    {
+      "name": "pydantic",
+      "version": "2.13.5",
+      "direct_url": null
+    },
+    {
+      "name": "pydantic-extra-types",
+      "version": "2.11.1",
+      "direct_url": null
+    },
+    {
+      "name": "pydantic-settings",
+      "version": "2.15.0",
+      "direct_url": null
+    },
+    {
+      "name": "pydantic_core",
+      "version": "2.46.5",
+      "direct_url": null
+    },
+    {
+      "name": "pyelftools",
+      "version": "0.33",
+      "direct_url": null
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0",
+      "direct_url": null
+    },
+    {
+      "name": "PyJWT",
+      "version": "2.14.0",
+      "direct_url": null
+    },
+    {
+      "name": "pylatexenc",
+      "version": "2.11",
+      "direct_url": null
+    },
+    {
+      "name": "pyproject_hooks",
+      "version": "1.3.0",
+      "direct_url": null
+    },
+    {
+      "name": "pyqwest",
+      "version": "0.10.0",
+      "direct_url": null
+    },
+    {
+      "name": "pytest",
+      "version": "9.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "direct_url": null
+    },
+    {
+      "name": "python-discovery",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "python-dotenv",
+      "version": "1.2.3",
+      "direct_url": null
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.32",
+      "direct_url": null
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.3",
+      "direct_url": null
+    },
+    {
+      "name": "pyzmq",
+      "version": "27.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "quack-kernels",
+      "version": "0.6.4",
+      "direct_url": null
+    },
+    {
+      "name": "qwen-vl-utils",
+      "version": "0.0.14",
+      "direct_url": null
+    },
+    {
+      "name": "ray",
+      "version": "2.58.0",
+      "direct_url": null
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "direct_url": null
+    },
+    {
+      "name": "regex",
+      "version": "2026.9.10",
+      "direct_url": null
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "direct_url": null
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0",
+      "direct_url": null
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.6.3",
+      "direct_url": null
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "scipy",
+      "version": "1.17.1",
+      "direct_url": null
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.2",
+      "direct_url": null
+    },
+    {
+      "name": "setproctitle",
+      "version": "1.3.7",
+      "direct_url": null
+    },
+    {
+      "name": "setuptools",
+      "version": "84.0.0",
+      "direct_url": null
+    },
+    {
+      "name": "sgl-deep-ep",
+      "version": "0.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "sgl-deep-gemm",
+      "version": "0.1.5.post3",
+      "direct_url": null
+    },
+    {
+      "name": "sglang",
+      "version": "0.5.18",
+      "direct_url": {
+        "url": "file:///root/hujiajun/SlimeRL/worktrees/sglang-v0.5.18/python",
+        "dir_info": {}
+      }
+    },
+    {
+      "name": "sglang-kernel",
+      "version": "0.4.6.post1",
+      "direct_url": null
+    },
+    {
+      "name": "sglang-router",
+      "version": "0.3.2",
+      "direct_url": {
+        "url": "https://github.com/zhuzilin/sgl-router/releases/download/v0.3.2-9daabcd/sglang_router-0.3.2-cp38-abi3-manylinux_2_28_x86_64.whl",
+        "archive_info": {}
+      }
+    },
+    {
+      "name": "shellingham",
+      "version": "1.5.4",
+      "direct_url": null
+    },
+    {
+      "name": "six",
+      "version": "1.17.0",
+      "direct_url": null
+    },
+    {
+      "name": "slime",
+      "version": "0.3.2",
+      "direct_url": {
+        "url": "file:///root/hujiajun/SlimeRL/upstream/slime",
+        "dir_info": {
+          "editable": true
+        }
+      }
+    },
+    {
+      "name": "smart_open",
+      "version": "8.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "smg-grpc-proto",
+      "version": "0.4.18",
+      "direct_url": null
+    },
+    {
+      "name": "smg-grpc-servicer",
+      "version": "0.9.1",
+      "direct_url": null
+    },
+    {
+      "name": "sniffio",
+      "version": "1.3.1",
+      "direct_url": null
+    },
+    {
+      "name": "soundfile",
+      "version": "0.13.1",
+      "direct_url": null
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.4.11",
+      "direct_url": null
+    },
+    {
+      "name": "stack-data",
+      "version": "0.6.3",
+      "direct_url": null
+    },
+    {
+      "name": "starlette",
+      "version": "1.6.0",
+      "direct_url": null
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "direct_url": null
+    },
+    {
+      "name": "tabulate",
+      "version": "0.10.0",
+      "direct_url": null
+    },
+    {
+      "name": "tensorboard",
+      "version": "2.21.0",
+      "direct_url": null
+    },
+    {
+      "name": "tensorboard-data-server",
+      "version": "0.7.2",
+      "direct_url": null
+    },
+    {
+      "name": "textual",
+      "version": "8.2.8",
+      "direct_url": null
+    },
+    {
+      "name": "tiktoken",
+      "version": "0.14.0",
+      "direct_url": null
+    },
+    {
+      "name": "tilelang",
+      "version": "0.1.11",
+      "direct_url": null
+    },
+    {
+      "name": "timm",
+      "version": "1.0.16",
+      "direct_url": null
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "direct_url": null
+    },
+    {
+      "name": "tokenspeed-mla",
+      "version": "0.1.8",
+      "direct_url": null
+    },
+    {
+      "name": "tokenspeed-triton",
+      "version": "3.8.10.post20260906",
+      "direct_url": null
+    },
+    {
+      "name": "tomlkit",
+      "version": "0.15.1",
+      "direct_url": null
+    },
+    {
+      "name": "torch",
+      "version": "2.13.0",
+      "direct_url": null
+    },
+    {
+      "name": "torch_c_dlpack_ext",
+      "version": "0.1.5",
+      "direct_url": null
+    },
+    {
+      "name": "torch_memory_saver",
+      "version": "0.0.9.post1+slime",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///root/hujiajun/SlimeRL/worktrees/torch_memory_saver-sglang0518"
+      }
+    },
+    {
+      "name": "torchaudio",
+      "version": "2.11.0",
+      "direct_url": null
+    },
+    {
+      "name": "torchcodec",
+      "version": "0.15.0",
+      "direct_url": null
+    },
+    {
+      "name": "torchvision",
+      "version": "0.28.0",
+      "direct_url": null
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "direct_url": null
+    },
+    {
+      "name": "traitlets",
+      "version": "5.16.1",
+      "direct_url": null
+    },
+    {
+      "name": "transformer_engine",
+      "version": "2.16.1+c9877beb",
+      "direct_url": {
+        "dir_info": {},
+        "url": "file:///root/hujiajun/SlimeRL/worktrees/TransformerEngine-sglang0518"
+      }
+    },
+    {
+      "name": "transformers",
+      "version": "5.12.1",
+      "direct_url": null
+    },
+    {
+      "name": "triton",
+      "version": "3.7.1",
+      "direct_url": null
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.4",
+      "direct_url": null
+    },
+    {
+      "name": "typer",
+      "version": "0.27.2",
+      "direct_url": null
+    },
+    {
+      "name": "types-requests",
+      "version": "2.33.0.20260906",
+      "direct_url": null
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.4",
+      "direct_url": null
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "direct_url": null
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "direct_url": null
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.53.0",
+      "direct_url": null
+    },
+    {
+      "name": "uvloop",
+      "version": "0.22.1",
+      "direct_url": null
+    },
+    {
+      "name": "virtualenv",
+      "version": "21.7.10",
+      "direct_url": null
+    },
+    {
+      "name": "wandb",
+      "version": "0.30.0",
+      "direct_url": null
+    },
+    {
+      "name": "watchfiles",
+      "version": "1.2.0",
+      "direct_url": null
+    },
+    {
+      "name": "wcmatch",
+      "version": "11.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "wcwidth",
+      "version": "0.8.3",
+      "direct_url": null
+    },
+    {
+      "name": "websockets",
+      "version": "16.1.1",
+      "direct_url": null
+    },
+    {
+      "name": "Werkzeug",
+      "version": "3.1.8",
+      "direct_url": null
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0",
+      "direct_url": null
+    },
+    {
+      "name": "wrapt",
+      "version": "2.4.1",
+      "direct_url": null
+    },
+    {
+      "name": "xgrammar",
+      "version": "0.2.1",
+      "direct_url": null
+    },
+    {
+      "name": "xxhash",
+      "version": "4.0.1",
+      "direct_url": null
+    },
+    {
+      "name": "yarl",
+      "version": "1.25.1",
+      "direct_url": null
+    },
+    {
+      "name": "z3-solver",
+      "version": "4.15.4.0",
+      "direct_url": null
+    },
+    {
+      "name": "zipp",
+      "version": "4.1.0",
+      "direct_url": null
+    },
+    {
+      "name": "zstandard",
+      "version": "0.25.0",
+      "direct_url": null
+    }
+  ],
+  "os_release": "PRETTY_NAME=\"Ubuntu 24.04.5 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.5 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo\n",
+  "gpu": "NVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\nNVIDIA L20X, 580.105.08, 143771 MiB\n",
+  "cpu": "Architecture:                       x86_64\nCPU op-mode(s):                     32-bit, 64-bit\nAddress sizes:                      46 bits physical, 57 bits virtual\nByte Order:                         Little Endian\nCPU(s):                             192\nOn-line CPU(s) list:                0-191\nVendor ID:                          GenuineIntel\nModel name:                         INTEL(R) XEON(R) PLATINUM 8558\nCPU family:                         6\nModel:                              207\nThread(s) per core:                 2\nCore(s) per socket:                 48\nSocket(s):                          2\nStepping:                           2\nCPU(s) scaling MHz:                 68%\nCPU max MHz:                        4000.0000\nCPU min MHz:                        800.0000\nBogoMIPS:                           4200.00\nFlags:                              fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cat_l2 cdp_l3 invpcid_single cdp_l2 ssbd mba ibrs ibpb stibp ibrs_enhanced tpr_shadow vnmi flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm rdt_a avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb intel_pt avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local split_lock_detect avx_vnni avx512_bf16 wbnoinvd dtherm ida arat pln pts hwp hwp_act_window hwp_epp hwp_pkg_req avx512vbmi umip pku ospke waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg tme avx512_vpopcntdq la57 rdpid bus_lock_detect cldemote movdiri movdir64b enqcmd fsrm uintr md_clear serialize tsxldtrk pconfig arch_lbr amx_bf16 avx512_fp16 amx_tile amx_int8 flush_l1d arch_capabilities\nVirtualization:                     VT-x\nL1d cache:                          4.5 MiB (96 instances)\nL1i cache:                          3 MiB (96 instances)\nL2 cache:                           192 MiB (96 instances)\nL3 cache:                           520 MiB (2 instances)\nNUMA node(s):                       2\nNUMA node0 CPU(s):                  0-47,96-143\nNUMA node1 CPU(s):                  48-95,144-191\nVulnerability Itlb multihit:        Not affected\nVulnerability L1tf:                 Not affected\nVulnerability Mds:                  Not affected\nVulnerability Meltdown:             Not affected\nVulnerability Mmio stale data:      Not affected\nVulnerability Retbleed:             Not affected\nVulnerability Spec rstack overflow: Not affected\nVulnerability Spec store bypass:    Mitigation; Speculative Store Bypass disabled via prctl and seccomp\nVulnerability Spectre v1:           Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:           Mitigation; Enhanced / Automatic IBRS, IBPB conditional, RSB filling, PBRSB-eIBRS SW sequence\nVulnerability Srbds:                Not affected\nVulnerability Tsx async abort:      Not affected\n",
+  "memory": "               total        used        free      shared  buff/cache   available\nMem:     2163485474816 381430083584 840304357376 266722619392 1220437471232 1782055391232\nSwap:              0           0           0\n"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "path": "worktrees/slime-lw10/slime/backends/megatron_utils/online_dflash_joint/runtime.py",
+    "sha256": "fcf6dc4b78fbb0b74b812e6e9a581fd54fef18e4415172a9b89689a69f8e0b4b"
+  },
+  {
+    "path": "worktrees/slime-lw10/slime/backends/megatron_utils/loss.py",
+    "sha256": "f6f8a33b3bed1beaed73acfecc87eee8193f718febb641ac4d58928b4d89761a"
+  },
+  {
+    "path": "worktrees/slime-lw10/async_s1/pipeline.py",
+    "sha256": "f5947123ee90ab00ebfaac3a581833c22fbba1d7f9df6e15fb6d88a5dd83ae48"
+  },
+  {
+    "path": "worktrees/slime-lw10/async_s1/background_commit.py",
+    "sha256": "22e7d4ba8e9fc88c29641b99ecd273aa25717359d0033bfe2b1d42fdb4915424"
+  },
+  {
+    "path": "worktrees/slime-lw10/async_s1/recovery.py",
+    "sha256": "066b5c8da27ee756d104b27844224a3ce6d84377323d3f47c6b8584eb8500b0f"
+  },
+  {
+    "path": "worktrees/slime-lw10/slime/backends/megatron_utils/online_dflash_joint/pair_transaction.py",
+    "sha256": "61c142a04b39ae3175292b6ec7ae15a26e33afe695fe3382e91da08d1c9b4a26"
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "checked_at": "2026-12-04T09:38:04.228220+08:00",
+  "source_head": "4c193f1f37509cca70f0e88807a9305b70f63f4e",
+  "hashes": {
+    "slime/ray/rollout.py": "48b080b7c01b540b198e6ba69b617253bc031d91aca7511f4cf4840e8368e77f",
+    "slime/backends/megatron_utils/actor.py": "0b91a9c4ef7d292a9b4841c0640d71820562df3e5d48c022de089cd585da4dd3",
+    "slime/backends/megatron_utils/loss.py": "f6f8a33b3bed1beaed73acfecc87eee8193f718febb641ac4d58928b4d89761a",
+    "slime/backends/megatron_utils/online_dflash_joint/pair_transaction.py": "b2eda829acf1018be44ee44821c834de9f9125e56101870caa2226bf29f413b8",
+    "tools/joint_dflash_lrx_e0s10000_long512.py": "8924710a19dd59fa237448deaab051390bce82a26cec83fae3a50d849a7e304f",
+    "tools/joint_dflash_lrx_e0s10000_lw10_long512.py": "24182d431fbcba6efa11ba325d6fdc500c42d1aa78814335a8417aaf85af4042"
+  },
+  "pid": 31688,
+  "process_state": "S",
+  "active_pair": {
+    "manifest": "/root/hujiajun/SlimeRL/reports/joint_loss_function/qwen3_8b_dapo_joint_dflash_lrx_e0s10000_a64_lw10_long512_ps3407_gs271828_fresh_20261031/joint_state/updates/u000132/pair_manifest.json",
+    "schema_version": 1,
+    "status": "committed",
+    "update": 132
+  },
+  "source_files_unchanged": true
+}

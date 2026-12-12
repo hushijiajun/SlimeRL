@@ -1,0 +1,14 @@
+{
+  "conversion_script": "/mnt/workspace/scripts/frozen_dflash_formal.py",
+  "conversion_script_sha256": "2aa86df70a0a47a741fc41491328e412864fe90bd2f28d54e624f9a287a59fea",
+  "duplicate_rows_removed": 1773783,
+  "logical_rows": 17917,
+  "ordering": "first occurrence in frozen official parquet",
+  "output_path": "/mnt/workspace/data/processed/formal/dapo_math_17k_official_index_view.jsonl",
+  "output_sha256": "ffe0970e060edad8c2002956d0002a1a2879e40cf77f9d435ab7cb4add9e1738",
+  "physical_rows": 1791700,
+  "source_path": "/mnt/workspace/data/raw/DAPO-Math-17k/data/dapo-math-17k.parquet",
+  "source_revision": "65877096c24ffa7abc4e4fa5edb95cf3413a5674",
+  "source_sha256": "534375d6bb8630d22ab46a56e11f2ffec1d288d8f7d04099bc82d68948705941",
+  "status": "PASS"
+}
